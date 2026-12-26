@@ -102,17 +102,18 @@ theorem reputation_aggregation_paper_claim
 /-- A symmetric homogeneous-price equilibrium is represented by its observed
     common fee together with the two deviation inequalities used in the paper.
     Reputation maintenance is a per-certification marginal resource cost, not
-    a fixed cost divided by the number of firms. -/
-structure CertifierCompetitionAssumption where
+    a fixed cost divided by the number of firms.  The market is indexed by the
+    fixed reputation environment R, exactly as in Assumption 19. -/
+structure CertifierCompetitionAssumption (R : ReputationAggregationAssumption) where
   cV : ℝ
   hVariableCostNonnegative : 0 ≤ cV
   marketFee : ℝ → ℝ
   hNoLoss :
-    ∀ (R : ReputationAggregationAssumption) (nu : ℝ),
+    ∀ (nu : ℝ),
       OperativeUnbundling R nu →
         cV + R.reputationCost ≤ marketFee nu
   hNoProfitableUndercut :
-    ∀ (R : ReputationAggregationAssumption) (nu pPrime : ℝ),
+    ∀ (nu pPrime : ℝ),
       OperativeUnbundling R nu →
       cV + R.reputationCost ≤ pPrime →
       pPrime < marketFee nu →
@@ -120,12 +121,12 @@ structure CertifierCompetitionAssumption where
           (marketFee nu - (cV + R.reputationCost)) /
             evaluatorCountReal R nu
 
-noncomputable def certificationFee
-    (C : CertifierCompetitionAssumption) (nu : ℝ) : ℝ :=
+noncomputable def certificationFee {R : ReputationAggregationAssumption}
+    (C : CertifierCompetitionAssumption R) (nu : ℝ) : ℝ :=
   C.marketFee nu
 
-noncomputable def independentResidualPayment
-    (C : CertifierCompetitionAssumption) (nu : ℝ) : ℝ :=
+noncomputable def independentResidualPayment {R : ReputationAggregationAssumption}
+    (C : CertifierCompetitionAssumption R) (nu : ℝ) : ℝ :=
   certificationFee C nu - C.cV
 
 theorem operative_count_positive
@@ -137,11 +138,11 @@ theorem operative_count_positive
 
 theorem bertrand_fee_eq_marginal_cost
     (R : ReputationAggregationAssumption)
-    (C : CertifierCompetitionAssumption) (nu : ℝ)
+    (C : CertifierCompetitionAssumption R) (nu : ℝ)
     (hOperative : OperativeUnbundling R nu) :
     certificationFee C nu = C.cV + R.reputationCost := by
   have hLower : C.cV + R.reputationCost ≤ certificationFee C nu := by
-    exact C.hNoLoss R nu hOperative
+    exact C.hNoLoss nu hOperative
   apply le_antisymm ?_ hLower
   by_contra hNot
   have hFeeGt : C.cV + R.reputationCost < certificationFee C nu :=
@@ -158,7 +159,7 @@ theorem bertrand_fee_eq_marginal_cost
     dsimp [pPrime]
     linarith
   have hDeviation :=
-    C.hNoProfitableUndercut R nu pPrime hOperative hPrimeLower hPrimeUpper
+    C.hNoProfitableUndercut nu pPrime hOperative hPrimeLower hPrimeUpper
   have hCountTwo : (2 : ℝ) ≤ evaluatorCountReal R nu := by
     unfold evaluatorCountReal
     unfold OperativeUnbundling at hOperative
@@ -176,7 +177,7 @@ theorem bertrand_fee_eq_marginal_cost
 
 theorem lem_bertrand
     (R : ReputationAggregationAssumption)
-    (C : CertifierCompetitionAssumption) (nu : ℝ)
+    (C : CertifierCompetitionAssumption R) (nu : ℝ)
     (hOperative : OperativeUnbundling R nu) :
     certificationFee C nu = C.cV + R.reputationCost ∧
       independentResidualPayment C nu = R.reputationCost ∧
@@ -200,7 +201,7 @@ theorem below_threshold_not_operative
 noncomputable def rentReduction
     (B : BundledCertificationAssumption)
     (R : ReputationAggregationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu : ℝ) : ℝ :=
   (R.reputationCost + B.bundledMarkup omega pi) -
     independentResidualPayment C nu
@@ -209,7 +210,7 @@ structure VerificationBindingOutcome
     (credence : CredenceGoodAssumption)
     (R : ReputationAggregationAssumption)
     (B : BundledCertificationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu : ℝ) : Prop where
   residualGapPositive : 0 < credence.residualEntropy omega pi
   bundledMarkupPositive : 0 < B.bundledMarkup omega pi
@@ -220,7 +221,7 @@ theorem thm_t4_binding
     (credence : CredenceGoodAssumption)
     (R : ReputationAggregationAssumption)
     (B : BundledCertificationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu : ℝ)
     (hOmegaLo : 0 ≤ omega) (hOmegaHi : omega ≤ 1)
     (hPiLo : 0 ≤ pi) (hPiHi : pi ≤ 1)
@@ -238,13 +239,14 @@ theorem thm_t4_binding
   rw [hResidualPayment]
   simpa using hBundled
 
+/- `Wcred` is the typed carrier for the paper's `W_cert^*(omega, pi, nu)`. -/
 structure WelfareAccessFunctional where
   Wcred : ℝ → ℝ → ℝ → ℝ
 
 def PositiveWelfareIncidence (W : WelfareAccessFunctional)
     (B : BundledCertificationAssumption)
     (R : ReputationAggregationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu tau : ℝ) : Prop :=
   tau * rentReduction B R C omega pi nu ≤
     W.Wcred omega pi nu - W.Wcred omega pi 0
@@ -252,7 +254,7 @@ def PositiveWelfareIncidence (W : WelfareAccessFunctional)
 def CertificationRentWelfareIncidence (W : WelfareAccessFunctional)
     (B : BundledCertificationAssumption)
     (R : ReputationAggregationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu tau : ℝ) : Prop :=
   0 < tau ∧ tau ≤ 1 ∧
     PositiveWelfareIncidence W B R C omega pi nu tau
@@ -262,7 +264,7 @@ theorem cor_t4_welfare
     (R : ReputationAggregationAssumption)
     (W : WelfareAccessFunctional)
     (B : BundledCertificationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu tau : ℝ)
     (hOmegaLo : 0 ≤ omega) (hOmegaHi : omega ≤ 1)
     (hPiLo : 0 ≤ pi) (hPiHi : pi ≤ 1)
@@ -288,7 +290,7 @@ theorem cor_t4_welfare_paper
     (R : ReputationAggregationAssumption)
     (W : WelfareAccessFunctional)
     (B : BundledCertificationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu tau : ℝ)
     (hOmegaLo : 0 ≤ omega) (hOmegaHi : omega ≤ 1)
     (hPiLo : 0 ≤ pi) (hPiHi : pi ≤ 1)
@@ -331,7 +333,7 @@ theorem bundledRentClaim_proved :
 set_option linter.unusedVariables false in
 def BertrandClaim : Prop :=
   ∀ (R : ReputationAggregationAssumption)
-    (C : CertifierCompetitionAssumption) (nu : ℝ),
+    (C : CertifierCompetitionAssumption R) (nu : ℝ),
     OperativeUnbundling R nu →
       certificationFee C nu = C.cV + R.reputationCost ∧
         independentResidualPayment C nu = R.reputationCost ∧
@@ -339,7 +341,7 @@ def BertrandClaim : Prop :=
 
 theorem bertrandClaim_proved :
     ∀ (R : ReputationAggregationAssumption)
-      (C : CertifierCompetitionAssumption) (nu : ℝ),
+      (C : CertifierCompetitionAssumption R) (nu : ℝ),
       OperativeUnbundling R nu →
         certificationFee C nu = C.cV + R.reputationCost ∧
           independentResidualPayment C nu = R.reputationCost ∧
@@ -351,7 +353,7 @@ def VerificationBindingClaim : Prop :=
   ∀ (credence : CredenceGoodAssumption)
     (R : ReputationAggregationAssumption)
     (B : BundledCertificationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu : ℝ),
     0 ≤ omega → omega ≤ 1 → 0 ≤ pi → pi ≤ 1 →
     OperativeUnbundling R nu →
@@ -365,7 +367,7 @@ theorem verificationBindingClaim_proved :
     ∀ (credence : CredenceGoodAssumption)
       (R : ReputationAggregationAssumption)
       (B : BundledCertificationAssumption)
-      (C : CertifierCompetitionAssumption)
+      (C : CertifierCompetitionAssumption R)
       (omega pi nu : ℝ),
       0 ≤ omega → omega ≤ 1 → 0 ≤ pi → pi ≤ 1 →
       OperativeUnbundling R nu →
@@ -390,7 +392,7 @@ def WelfareCorollaryClaim : Prop :=
     (R : ReputationAggregationAssumption)
     (W : WelfareAccessFunctional)
     (B : BundledCertificationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu tau : ℝ),
     0 ≤ omega → omega ≤ 1 → 0 ≤ pi → pi ≤ 1 →
     OperativeUnbundling R nu →
@@ -404,7 +406,7 @@ theorem welfareCorollaryClaim_proved :
       (R : ReputationAggregationAssumption)
       (W : WelfareAccessFunctional)
       (B : BundledCertificationAssumption)
-      (C : CertifierCompetitionAssumption)
+      (C : CertifierCompetitionAssumption R)
       (omega pi nu tau : ℝ),
       0 ≤ omega → omega ≤ 1 → 0 ≤ pi → pi ≤ 1 →
       OperativeUnbundling R nu →
@@ -413,5 +415,99 @@ theorem welfareCorollaryClaim_proved :
             W.Wcred omega pi nu - W.Wcred omega pi 0 ∧
           0 < W.Wcred omega pi nu - W.Wcred omega pi 0 :=
   cor_t4_welfare_paper
+
+/-! ## Satisfiable fixed-market instances consumed by the publication root -/
+
+/-- For any fixed reputation environment, marginal-cost pricing satisfies
+    exactly the two deviation inequalities in Assumption 19. -/
+noncomputable def marginalCostCompetition
+    (R : ReputationAggregationAssumption) (cV : ℝ) (hCost : 0 ≤ cV) :
+    CertifierCompetitionAssumption R where
+  cV := cV
+  hVariableCostNonnegative := hCost
+  marketFee := fun _ => cV + R.reputationCost
+  hNoLoss := fun _ _ => le_refl _
+  hNoProfitableUndercut := by
+    intro nu pPrime hOperative hLower hUpper
+    exact False.elim ((not_lt_of_ge hLower) hUpper)
+
+theorem fixed_market_competition_nonempty (R : ReputationAggregationAssumption) :
+    Nonempty (CertifierCompetitionAssumption R) :=
+  ⟨marginalCostCompetition R 1 (by norm_num)⟩
+
+noncomputable def twoCertifierCountRule : EvaluatorCountRule where
+  Kmax := 2
+  count := fun nu => if nu ≤ 0 then 0 else 2
+  hKmaxAtLeastTwo := by decide
+  hMonotone := by
+    intro x y hxy
+    by_cases hy : y ≤ 0
+    · simp [hy, le_trans hxy hy]
+    · by_cases hx : x ≤ 0 <;> simp [hx, hy]
+  hAtZero := by norm_num
+  hAtOne := by norm_num
+
+noncomputable def witnessReputation (cost : ℝ) (hCost : 0 < cost) :
+    ReputationAggregationAssumption where
+  reputationCost := cost
+  hReputationCostPositive := hCost
+  countRule := twoCertifierCountRule
+
+noncomputable def witnessCredence : CredenceGoodAssumption where
+  Output := Bool
+  outputQuality := fun outcome => if outcome then 1 else 0
+  verificationSignal := fun outcome => if outcome then 1 else 0
+  verificationCost := 1
+  hCostNonnegative := by norm_num
+  signalAcceptedAsCredible := True
+  residualEntropy := fun _ _ => 1
+  residualPositive := by intros; norm_num
+
+noncomputable def witnessBundled : BundledCertificationAssumption where
+  bundledMarkup := fun _ _ => 3
+  hMarkupPositive := by intros; norm_num
+
+noncomputable def witnessWelfare : WelfareAccessFunctional where
+  Wcred := fun _ _ nu => if nu ≤ 0 then 0 else 3
+
+/-- One simultaneous instance includes a positive residual gap, accepted entry,
+    a positive bundled markup, a common direct cost, and positive welfare
+    incidence.  The paper theorem is applied to that very instance. -/
+theorem verification_joint_model_nonempty :
+    ∃ (credence : CredenceGoodAssumption) (R : ReputationAggregationAssumption)
+      (B : BundledCertificationAssumption) (C : CertifierCompetitionAssumption R)
+      (W : WelfareAccessFunctional),
+      credence.verificationCost = C.cV ∧
+      OperativeUnbundling R 1 ∧
+      CertificationRentWelfareIncidence W B R C 1 1 1 1 ∧
+      VerificationBindingOutcome credence R B C 1 1 1 ∧
+      certificationFee C 1 = 2 ∧ rentReduction B R C 1 1 1 = 3 ∧
+      W.Wcred 1 1 1 - W.Wcred 1 1 0 = 3 := by
+  let R := witnessReputation 1 (by norm_num)
+  let C := marginalCostCompetition R 1 (by norm_num)
+  have hOperative : OperativeUnbundling R 1 := by
+    norm_num [OperativeUnbundling, R, witnessReputation, twoCertifierCountRule]
+  have hIncidence : CertificationRentWelfareIncidence
+      witnessWelfare witnessBundled R C 1 1 1 1 := by
+    norm_num [CertificationRentWelfareIncidence, PositiveWelfareIncidence,
+      rentReduction, independentResidualPayment, certificationFee,
+      witnessWelfare, witnessBundled, C, marginalCostCompetition, R, witnessReputation]
+  refine ⟨witnessCredence, R, witnessBundled, C, witnessWelfare,
+    rfl, hOperative, hIncidence, ?_, ?_, ?_, ?_⟩
+  · exact thm_t4_binding witnessCredence R witnessBundled C 1 1 1
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) hOperative
+  · norm_num [certificationFee, C, marginalCostCompetition, R, witnessReputation]
+  · norm_num [rentReduction, independentResidualPayment, certificationFee,
+      witnessBundled, C, marginalCostCompetition, R, witnessReputation]
+  · norm_num [witnessWelfare]
+
+/-- Increasing the cost changes the price in the newly indexed market,
+    rather than forcing two inconsistent prices on one market. -/
+theorem distinct_cost_markets_have_distinct_fees :
+    certificationFee
+      (marginalCostCompetition (witnessReputation 1 (by norm_num)) 1 (by norm_num)) 1 = 2 ∧
+    certificationFee
+      (marginalCostCompetition (witnessReputation 2 (by norm_num)) 1 (by norm_num)) 1 = 3 := by
+  norm_num [certificationFee, marginalCostCompetition, witnessReputation]
 
 end AccessOrthogonality.CurrentPaper

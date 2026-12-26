@@ -78,7 +78,7 @@ def reducedWelfare (welfare : Investment → ℝ)
     (costMinimizingBranch : ℝ → Investment) (q : ℝ) : ℝ :=
   welfare (costMinimizingBranch q)
 
-/-- Display F07: equilibrium welfare factors through equilibrium quality. -/
+/-- Display F07: the paper's `W_own^*` factors through equilibrium quality. -/
 def equilibriumReducedWelfare (wBar : ℝ → ℝ)
     (qStar : ℝ → ℝ) (theta : ℝ) : ℝ :=
   wBar (qStar theta)

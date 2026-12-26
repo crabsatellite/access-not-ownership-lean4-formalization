@@ -1,4 +1,4 @@
-/- Current journal-paper theorem and formula map. -/
+/- Current paper theorem and formula map. -/
 
 import AccessOrthogonality.CurrentPaperLedger
 

@@ -1,6 +1,6 @@
 /- Current-paper-only dependency audit.  No project axiom is permitted. -/
 
-import AccessOrthogonality.CurrentPaperTheoremMap
+import AccessOrthogonality.CurrentPaperStatus
 
 #print axioms AccessOrthogonality.CurrentPaper.characterizationPaperClaim_proved
 #print axioms AccessOrthogonality.CurrentPaper.flat_welfare_counterexample
@@ -12,6 +12,10 @@ import AccessOrthogonality.CurrentPaperTheoremMap
 #print axioms AccessOrthogonality.CurrentPaper.verificationBindingClaim_proved
 #print axioms AccessOrthogonality.CurrentPaper.welfareCorollaryClaim_proved
 #print axioms AccessOrthogonality.CurrentPaper.thm_longrun
+#print axioms AccessOrthogonality.CurrentPaper.fixed_market_competition_nonempty
+#print axioms AccessOrthogonality.CurrentPaper.verification_joint_model_nonempty
+#print axioms AccessOrthogonality.CurrentPaper.publication_verification_model_nonempty
+#print axioms AccessOrthogonality.CurrentPaper.distinct_cost_markets_have_distinct_fees
 
 #print axioms AccessOrthogonality.CurrentPaper.thm_separation_derivative_zero
 #print axioms AccessOrthogonality.CurrentPaper.profit_derivative_zero

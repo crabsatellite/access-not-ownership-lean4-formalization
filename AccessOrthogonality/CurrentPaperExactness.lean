@@ -97,7 +97,7 @@ theorem paper_consumer_information_exact {Information : Type}
 theorem paper_rent_reduction_exact
     (B : BundledCertificationAssumption)
     (R : ReputationAggregationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu : ℝ)
     (hOperative : OperativeUnbundling R nu) :
     rentReduction B R C omega pi nu = B.bundledMarkup omega pi := by
@@ -108,7 +108,7 @@ theorem paper_positive_welfare_incidence_exact
     (W : WelfareAccessFunctional)
     (B : BundledCertificationAssumption)
     (R : ReputationAggregationAssumption)
-    (C : CertifierCompetitionAssumption)
+    (C : CertifierCompetitionAssumption R)
     (omega pi nu tau : ℝ) :
     CertificationRentWelfareIncidence W B R C omega pi nu tau ↔
       0 < tau ∧ tau ≤ 1 ∧

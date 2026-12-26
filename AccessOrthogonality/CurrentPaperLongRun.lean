@@ -31,8 +31,11 @@ structure FixedTieBreak where
 
 structure LongRunEnvironment (n : Nat) where
   policySet : Set ℝ
+  /-- Paper `W_reg^*(theta, m)`, with policy-induced access kept in the environment. -/
   welfare : OwnershipProfile n → ℝ → ℝ
   profit : OwnershipProfile n → Fin n → ℝ → ℝ
+  /-- Paper `mu_reg(theta, m)`: ownership remains in the carrier until
+      `CommittedOwnershipInvariant` transports implemented access across profiles. -/
   accessAtPolicy : OwnershipProfile n → ℝ → AccessVector
   lambda : ℝ
   hLambdaPositive : 0 < lambda
@@ -73,7 +76,8 @@ theorem selectedPolicy_definition {n : Nat} (E : LongRunEnvironment n)
 def UniformZeroProfit {n : Nat} (E : LongRunEnvironment n) : Prop :=
   ∀ theta i m, E.profit theta i m = 0
 
-/-- The committed OI domain keeps ownership in the carrier and supplies the
+/-- The committed OI domain keeps ownership in both `W_reg^*(theta, m)` and
+    `mu_reg(theta, m)` and supplies the
     pointwise transport that removes it from welfare and implemented access. -/
 def CommittedOwnershipInvariant {n : Nat} (E : LongRunEnvironment n) : Prop :=
   ∀ thetaOne thetaTwo m,
@@ -770,6 +774,8 @@ theorem bundled_private_public_profiles_ne :
   norm_num [bundledPrivateProfile, bundledPublicProfile,
     OwnershipType.privateEndpoint, OwnershipType.publicEndpoint] at hValues
 
+/-- Paper F18's `m_eq^*(theta)`: `selectedPolicy` evaluated at each profile's
+    proved equilibrium lobbying choice differs across the two profiles. -/
 theorem bundled_equilibrium_ownership_dependence :
     ∃ thetaOne thetaTwo : OwnershipProfile 1,
       thetaOne ≠ thetaTwo ∧

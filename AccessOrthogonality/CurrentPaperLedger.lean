@@ -1,4 +1,4 @@
-/- Proof-carrying ledger for every numbered formal object in the journal paper. -/
+/- Proof-carrying ledger for every numbered formal object in the paper. -/
 
 import AccessOrthogonality.CurrentPaperExactness
 

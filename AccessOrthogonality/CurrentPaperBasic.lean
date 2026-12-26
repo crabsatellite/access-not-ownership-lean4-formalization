@@ -1,5 +1,5 @@
 /-
-  Current-paper primitives for the Regulation & Governance manuscript.
+  Current-paper primitives for the Access, Not Ownership manuscript.
 
   This namespace is deliberately separate from the historical extended-paper
   formalization.  Every carrier below mirrors a live object in `paper/paper.tex`.
@@ -161,7 +161,7 @@ def SC2Interoperability (R : Regime) (a : AccessVector) : Prop :=
   R.separationRule a
 
 /-- SC3 includes exactly the unique, incentive-compatible financed allocation
-    stated in the journal manuscript. -/
+    stated in the manuscript. -/
 def SC3FrontierFinancing (br : BestResponseMap) (R : Regime) (wD : ℝ) : Prop :=
   ∃ xF : Investment,
     (∀ x : Investment,
